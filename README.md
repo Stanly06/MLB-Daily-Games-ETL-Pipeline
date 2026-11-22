@@ -279,7 +279,7 @@ Next releases, ranked by value and effort ([full roadmap](docs/13_Roadmap.md)):
 ├── docs/              13 documents + architecture/ (draw.io and PNG, ES/EN)
 ├── powerbi/           build guide · measures.dax · theme
 ├── web/               template.html · build.py
-├── scripts/           databricks_deploy.py (CI: Git folder pull + job update)
+├── scripts/           databricks_deploy.py (CI: Git folder pull + job update) · generate_architecture_diagram.py
 ├── tests/             local_run.py · test_mlb_api.py
 └── legacy/v1/         original daily-summary pipeline
 ```
