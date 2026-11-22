@@ -6,11 +6,13 @@
 |---|---|
 | **Project** | MLB Performance Intelligence Platform (v2 of *MLB Daily Games ETL Pipeline*) |
 | **Document** | Business Requirements Document (BRD) |
-| **Version** | 1.0 |
-| **Status** | Implemented in development |
+| **Version** | 2.0 (November 2026) |
+| **Status** | In production: automated daily run, live web platform |
 | **Owner** | Stanly Fernández |
 | **Platform** | Databricks (Free Edition) · Unity Catalog · Delta Lake · Power BI |
 | **Source** | MLB Stats API (`statsapi.mlb.com`), public, no key |
+| **Live platform** | https://stanly06.github.io/mlb-intelligence/ |
+| **Change in 2.0** | Predictions, schedule, all birth countries, web platform and continuous publishing moved into scope; traceability matrix and delivery status added |
 
 ---
 
@@ -34,8 +36,8 @@ had no players, no team history and no business questions behind it.
 
 Build an automated Lakehouse that consolidates every regular-season and postseason game since 2024
 at **game, team and player level**, computes the standard and advanced metrics analysts use, proves
-its numbers against official MLB standings, and serves a Power BI model that answers the questions
-below in seconds.
+its numbers against official MLB standings, predicts upcoming games, and serves the answers through a
+bilingual web platform and a Power BI model, refreshed every day without manual steps.
 
 ## 3. Stakeholders and personas
 
@@ -45,6 +47,7 @@ below in seconds.
 | Scout / player-development analyst | Track a player's season and current form | Is this hitter's OPS over the last 15 games above his season line? |
 | Sports journalist / content creator | Fast, reliable facts for daily coverage | How did the Dominican players do last night? |
 | Fantasy / betting researcher | Matchups and trends | What is the head-to-head record between these teams this season? |
+| Spanish-speaking fan / Dominican audience | Follow compatriots and teams in their language | How did the Dominican players do last night, and who is likely to win tonight? |
 | Data platform owner | Trustworthy, automated data | Did last night's load complete, and do the totals reconcile? |
 
 ## 4. Business questions (summary)
@@ -65,13 +68,17 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 7. Is the player hot or cold (rolling last-15-games OPS, last-5-appearances ERA vs season-to-date)?
 8. Who leads the league among qualified players?
 
-**Dominican players in MLB**
-9. How many MLB players were born in the Dominican Republic and what share of league production (home runs, strikeouts) do they represent each season?
-10. Who are the top Dominican hitters and pitchers, and how did they do on the latest game day?
+**Players by country (Dominican Republic in focus)**
+9. How many MLB players were born in each country (the Dominican Republic first) and what share of league production (home runs, strikeouts) do they represent each season?
+10. Who are the top hitters and pitchers of a country, and how did they do on the latest game day?
 
 **League and operations**
 11. How many games were completed or postponed per day, with average runs, attendance and duration?
 12. Did every pipeline step succeed, and do our totals match the official standings?
+
+**Predictions and schedule**
+13. Who is likely to win each upcoming game, with which probable starters, and how reliable has the model been?
+14. What is the full calendar by month, league and team, with results and the model's pick?
 
 ## 5. Scope
 
@@ -81,7 +88,9 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 | Game, team-game, batting and pitching lines per game | Pitch-by-pitch / Statcast data (exit velocity, spin) |
 | Player profile incl. birth country, team, league, division, venue | Salaries, contracts, injuries, transactions |
 | Daily incremental load + on-demand historical backfill | Real-time (in-game) updates |
-| Data-quality checks and reconciliation with official standings | Predictive models (win probability, projections) |
+| Data-quality checks and reconciliation with official standings | Player projections (rest-of-season) |
+| Pre-game win probability for every upcoming game | Minor leagues, spring training, World Baseball Classic |
+| Bilingual web platform (ES/EN) and Power BI model | Paid data sources |
 
 ## 6. Functional requirements
 
@@ -97,6 +106,10 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 | FR-08 | Log every task (status, records, duration, error) and run data-quality checks after each load. |
 | FR-09 | Fail the run when a critical check fails, including any mismatch with official standings. |
 | FR-10 | Run automatically every day without manual steps. |
+| FR-11 | Score every upcoming game with a pre-game win probability using only information available before first pitch, and report accuracy on an unseen season. |
+| FR-12 | Publish a bilingual (Spanish/English) web platform from the Gold layer with league, team, player, head-to-head, leaders, countries, predictions, calendar and quality views. |
+| FR-13 | Publish only an export that is recent, complete and passed every critical check; otherwise keep the last good version online. |
+| FR-14 | Deploy code changes from GitHub to Databricks automatically, with secrets stored outside the code. |
 
 ## 7. Non-functional requirements
 
@@ -104,7 +117,8 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 - **Auditability:** every Bronze row carries its source file, size, modification time, ingestion time and batch id.
 - **Performance:** a full season backfill (~2,500 boxscores) completes in minutes with concurrent requests; the daily run touches ~50 games.
 - **Maintainability:** shared code (API client, logging, MERGE, watermarks, schemas) lives in `src/shared/`, not copied across notebooks.
-- **Cost:** runs on Databricks Free Edition serverless compute.
+- **Cost:** runs on Databricks Free Edition serverless compute and free GitHub Pages hosting; the job runs weekly in the off-season to stay inside the daily usage quota.
+- **Usability:** every page works in Spanish and English and on mobile; external images (logos, headshots) degrade to text if blocked.
 
 ## 8. Success criteria
 
@@ -115,6 +129,8 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 | Completed games with a boxscore | 100 % |
 | Duplicate games or player-game rows | 0 |
 | Daily run | Completes unattended; failures alert by e-mail |
+| Win-probability model on an unseen season | Accuracy above the home-team baseline, with calibrated probabilities |
+| Published data freshness | Yesterday's games online by the morning in season; never older than 8 days |
 
 ## 9. Assumptions, constraints and risks
 
@@ -125,3 +141,29 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 | Risk | Scoring corrections after a game ends. | Daily mode re-checks the last `lookback_days` boxscores; unchanged responses are skipped by hash. |
 | Assumption | Birth country in the player profile identifies Dominican-born players. | Documented in the KPI catalog (DR-001). |
 | Legal | Data © MLB Advanced Media. | Non-commercial portfolio use; attribution in the README. |
+
+## 10. Requirements traceability
+
+| Business question | Requirement | Gold object | Web page | Validation |
+|---|---|---|---|---|
+| 1–4 Teams | FR-06 | `team_season_summary`, `team_game_log` | League, Team | DQ-013 vs official standings (90/90) |
+| 5 Head-to-head | FR-06 | `head_to_head`, `fact_game` | Head-to-head | DQ-002 one row per game, DQ-004 score and winner present |
+| 6–8 Players and form | FR-06 | `player_season_batting`, `player_season_pitching`, `*_game_log` | Player, Leaders | DQ-009, DQ-010 runs reconcile per game |
+| 9–10 Countries | FR-06 | `country_season_summary`, `latest_game_day_lines` | Countries | DQ-011 every player has a profile (birth country) |
+| 11–12 League and operations | FR-08, FR-09 | `league_daily_summary`, `metadata.*`, `quality.dq_results` | League, Quality | 14 checks per run |
+| 13 Predictions | FR-11 | `game_features`, `game_predictions`, `win_model_*` | Predictions | Test season 2026: 56.0 % vs 52.9 % baseline |
+| 14 Calendar | FR-06, FR-11 | `fact_game` (incl. upcoming) | Calendar | Schedule refreshed daily |
+
+## 11. Delivery status
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| FR-01 – FR-05 Ingestion and history | ✅ Done | 7,416 games, 7,414 box scores, 0 download failures |
+| FR-06 – FR-07 KPIs and star schema | ✅ Done | [Data Dictionary](05_Data_Dictionary.md) |
+| FR-08 – FR-09 Logging and quality gate | ✅ Done | [Data Quality](08_Data_Quality_and_Validation.md) |
+| FR-10 Daily automation | ✅ Done | [Operations Runbook](10_Operations_Runbook.md) |
+| FR-11 Win probability | ✅ Done | [Win-Probability Model](09_Win_Probability_Model.md) |
+| FR-12 Web platform | ✅ Done | [Live platform](https://stanly06.github.io/mlb-intelligence/) |
+| FR-13 – FR-14 Publish gate and CD | ✅ Done | GitHub Actions workflows |
+
+Next requirements and improvements: [Roadmap](13_Roadmap.md).

@@ -2,26 +2,59 @@
   <img src="assets/thumbnail_v1.png" width="900" alt="MLB Performance Intelligence Platform on Databricks"/>
 </p>
 
-# MLB Performance Intelligence Platform
+<h1 align="center">⚾ MLB Performance Intelligence Platform</h1>
 
-An automated **Databricks Lakehouse** that turns the public **MLB Stats API** into answers analysts
-actually need: *How is this player trending? Is this team as good as its record? Who won when these
-two teams met? How are Dominican players performing?* Every regular-season and postseason game since
-2024 is modeled at **game, team and player level**, validated against **official MLB standings**, and
-served as a star schema for **Power BI** and a static **web platform**.
+<p align="center">
+  <b>MLB Stats API → Databricks Lakehouse → win-probability model → bilingual web platform and Power BI</b><br/>
+  Every regular-season and postseason game since 2024, at game, team and player level, refreshed automatically.
+</p>
 
-**Stack:** Python · PySpark · Spark SQL · Delta Lake (MERGE) · Auto Loader · Unity Catalog (catalog, schemas, Volumes) · Lakeflow Jobs · scikit-learn · MLflow · Power BI · REST API
+<p align="center">
+  <a href="https://stanly06.github.io/mlb-intelligence/"><img src="https://img.shields.io/badge/Live_platform-ES%20%7C%20EN-002D72?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live platform"/></a>
+  <a href="docs/12_Step_by_Step_Guide.md"><img src="https://img.shields.io/badge/Step--by--step_guide-D50032?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Step-by-step guide"/></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-13_documents-15803D?style=for-the-badge&logo=bookstack&logoColor=white" alt="Documentation"/></a>
+</p>
 
-> **Live web platform (ES/EN): https://stanly06.github.io/mlb-intelligence/** — built from the Gold layer by [`web/`](web/README.md).
+<p align="center">
+  <img src="https://img.shields.io/badge/Databricks-FF3621?style=flat-square&logo=databricks&logoColor=white" alt="Databricks"/>
+  <img src="https://img.shields.io/badge/PySpark-E25A1C?style=flat-square&logo=apachespark&logoColor=white" alt="PySpark"/>
+  <img src="https://img.shields.io/badge/Delta_Lake-00ADD4?style=flat-square" alt="Delta Lake"/>
+  <img src="https://img.shields.io/badge/Unity_Catalog-6D28D9?style=flat-square" alt="Unity Catalog"/>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn"/>
+  <img src="https://img.shields.io/badge/MLflow-0194E2?style=flat-square&logo=mlflow&logoColor=white" alt="MLflow"/>
+  <img src="https://img.shields.io/badge/Power_BI-F2C811?style=flat-square&logoColor=black" alt="Power BI"/>
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
+  <img src="https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
+  <img src="https://img.shields.io/badge/REST_API-MLB_Stats-041E42?style=flat-square&logo=json&logoColor=white" alt="MLB Stats API"/>
+</p>
 
-> **v2.** The first version ([`legacy/v1`](legacy/v1/)) loaded only yesterday's schedule into a daily
-> summary. v2 adds boxscores, players, teams, venues and standings, a historical backfill, incremental
-> processing, 20 Gold KPI objects, data-quality checks with external reconciliation, a Power BI model
-> and a web explorer.
+<p align="center">
+  <a href="#-business-problem">Problem</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-results-validated">Results</a> ·
+  <a href="#-win-probability-model">Model</a> ·
+  <a href="#-automation">Automation</a> ·
+  <a href="#-run-it-yourself">Run it</a> ·
+  <a href="#-documentation">Docs</a> ·
+  <a href="#-roadmap">Roadmap</a> ·
+  <a href="#-resumen-en-español">Español</a>
+</p>
 
 ---
 
-## Business problem
+## 📈 At a glance
+
+| **7,416** games<br/><sub>2024 – 2026, regular season + postseason</sub> | **219,717** player lines<br/><sub>156,064 batting · 63,653 pitching</sub> | **90 / 90** team-seasons<br/><sub>reconciled with official MLB standings</sub> | **56.0 %** accuracy<br/><sub>win model on an unseen season (baseline 52.9 %)</sub> |
+|:---:|:---:|:---:|:---:|
+| **6** API endpoints<br/><sub>schedule · boxscore · people · teams · venues · standings</sub> | **13** automated tasks<br/><sub>Lakeflow Job, daily at 06:07 Santo Domingo</sub> | **14** data-quality checks<br/><sub>a critical failure blocks publishing</sub> | **9** web pages<br/><sub>Spanish and English, on GitHub Pages</sub> |
+
+> **v2.** The first version ([`legacy/v1`](legacy/v1/)) loaded only yesterday's schedule into a daily
+> summary. v2 adds boxscores, players, teams, venues and standings, a historical backfill, incremental
+> processing, 20 Gold KPI objects, data-quality checks with external reconciliation, a win-probability
+> model, a Power BI model and a web explorer.
+
+## 🎯 Business problem
 
 Official baseball data is public but hard to use: it is split across endpoints, player statistics
 exist only game by game inside ~2,500 boxscores per season, and the API has quirks (postponed games
@@ -32,7 +65,7 @@ modeling thousands of nested JSON documents.
 Full requirements: [Business Requirements Document](docs/01_Business_Requirements_Document.md) ·
 [KPI Catalog](docs/02_KPI_Catalog.md)
 
-## What it answers
+## ❓ What it answers
 
 | Area | Questions | Gold objects |
 |---|---|---|
@@ -45,7 +78,18 @@ Full requirements: [Business Requirements Document](docs/01_Business_Requirement
 | **Schedule** | Full calendar by season, month, league and team (results, probable starters, model pick), each team's opponents | `fact_game` (incl. upcoming games) |
 | **League & operations** | Games, runs, home runs, attendance, duration per day; run log and data-quality results | `league_daily_summary`, `metadata.*`, `quality.dq_results` |
 
-## Architecture
+## 🏗️ Architecture
+
+<p align="center">
+  <img src="docs/architecture/architecture_en.png" width="100%" alt="Architecture: MLB Stats API endpoints, automated ingestion, Databricks Lakehouse (Bronze, Silver, Gold, model, quality) and publishing to the web platform and Power BI"/>
+</p>
+
+Versión en español: [architecture_es.png](docs/architecture/architecture_es.png). Editable sources:
+[English](docs/architecture/architecture_en.drawio) and [Spanish](docs/architecture/architecture_es.drawio)
+(open them in [diagrams.net](https://app.diagrams.net)).
+
+<details>
+<summary><b>Table-level data flow</b> (Mermaid)</summary>
 
 ```mermaid
 flowchart LR
@@ -54,11 +98,15 @@ flowchart LR
     B --> S1[(Silver dims<br/>team · venue · player<br/>official standings)]
     B --> S2[(Silver facts<br/>game · team_game)]
     B --> S3[(Silver facts<br/>batting · pitching<br/>game details)]
-    S1 & S2 & S3 --> G[(Gold<br/>team · player · H2H<br/>Dominicans · star schema)]
+    S1 & S2 & S3 --> G[(Gold<br/>team · player · H2H<br/>countries · star schema)]
+    G --> ML[Win-probability<br/>model]
     G --> Q{{14 DQ checks<br/>incl. standings reconciliation}}
+    Q --> EXP[JSON export]
+    EXP --> WEB[Web platform]
     G --> PBI[Power BI]
-    G --> WEB[Web platform]
 ```
+
+</details>
 
 | Layer | Objects | How it is written |
 |---|---|---|
@@ -79,7 +127,7 @@ Details: [Data Model & Architecture](docs/04_Data_Model.md) · [Data Source Asse
 - **Player-game grain includes the team**: one player once appeared for both teams in a single game (see Results).
 - **Shared code** (`src/shared/`): API client, run logging, MERGE helper, watermarks and `from_json` schemas are written once and imported by every notebook.
 
-## Results (validated)
+## ✅ Results (validated)
 
 Local end-to-end run on real API data, seasons 2024–2026 (through World Series Game 1, 23 Oct 2026):
 
@@ -99,7 +147,7 @@ Jays–Red Sox game resumed after his trade to Boston, the only time this has ha
 The player-game key became `(game_pk, player_id, team_id)` and the tables were rebuilt with
 `full_refresh`.
 
-## Win-probability model
+## 🤖 Win-probability model
 
 [`src/gold/05_Gold_Game_Features`](src/gold/05_Gold_Game_Features.ipynb) builds one row per game with
 **point-in-time** features (as-of joins: only games played before first pitch count), and
@@ -119,7 +167,7 @@ Calibration on the test season: when the model gave the favourite 60–65 %, the
 games are scored daily with the probable starters announced by MLB. Probabilities, not certainties: the
 best public MLB models pick 55–60 % of winners.
 
-## Automation
+## ⚙️ Automation
 
 [`resources/jobs/mlb_performance_daily.job.json`](resources/jobs/mlb_performance_daily.job.json) — a
 Lakeflow Job with 13 dependent tasks, daily at **06:07 America/Santo_Domingo** (after West Coast night
@@ -137,12 +185,18 @@ extract_mlb_api → bronze_ingest ─┬→ silver_dimensions ──────
 | Workflow | When | What it does |
 |---|---|---|
 | `deploy-mlb-databricks.yml` | daily 05:31 Santo Domingo | Pulls the workspace Git folder to the latest `main` and updates both jobs from this repository ([`scripts/databricks_deploy.py`](scripts/databricks_deploy.py)); never starts a backfill |
-| `refresh-mlb-platform.yml` | daily 07:41 Santo Domingo | Downloads the Gold export, validates it (freshness, completeness, no critical DQ failures), rebuilds the web platform and publishes it if it changed |
+| `refresh-mlb-platform.yml` | 07:41 · 09:41 · 11:41 · 14:41 · 18:41 Santo Domingo | Downloads the Gold export, validates it (freshness, completeness, no critical DQ failures), rebuilds the web platform and publishes it if it changed |
+
+**Off-season (5 Nov – 14 Mar):** no games, so the daily job runs on Mondays only to stay inside the Databricks
+Free Edition usage quota. Details in the [Operations Runbook](docs/10_Operations_Runbook.md).
 
 Job parameters reach every notebook as widgets: `mode` (`daily` / `backfill`), `seasons`,
 `start_date` / `end_date`, `lookback_days`, `refresh_people`, `full_refresh`.
 
-## Run it yourself (Databricks Free Edition)
+## 🚀 Run it yourself
+
+> New to the project? Follow the **[Step-by-Step Guide](docs/12_Step_by_Step_Guide.md)**: local test → Databricks → backfill → automation → web and Power BI.
+
 
 **Option A — Databricks Asset Bundle (recommended).** [`databricks.yml`](databricks.yml) and
 [`resources/mlb_jobs.yml`](resources/mlb_jobs.yml) deploy the notebooks and both jobs in one command:
@@ -183,26 +237,37 @@ python tests/local_run.py --backfill 2025                      # a full season
 `tests/local_run.py` executes the notebooks unchanged on local Spark + Delta (it only replaces
 `dbutils`, `display` and Unity Catalog names).
 
-## Dashboard
+## 📊 Dashboard
 
 - **Power BI**: model, relationships, 7 report pages and DAX measures in [`powerbi/`](powerbi/README.md).
 - **Web platform**: [`web/`](web/) builds a single-page explorer from the Gold export (Spanish/English): league, team pages with logos, player profiles with photo, current team and full season stats, head-to-head, leaders, players by country (any nationality) and data quality. Logos and headshots load from MLB's public image CDN; where a host blocks external images the page shows the team abbreviation or the player's initials instead.
 
-## Documentation
+## 📚 Documentation
 
-| | |
+| | Documents |
 |---|---|
-| Business | [Requirements](docs/01_Business_Requirements_Document.md) · [KPI Catalog](docs/02_KPI_Catalog.md) · [Project Journey](docs/11_Project_Journey.md) |
-| Data | [Source Assessment](docs/03_Data_Source_Assessment.md) · [Data Model](docs/04_Data_Model.md) · [Data Dictionary](docs/05_Data_Dictionary.md) |
-| Engineering | [Pipeline & Notebooks](docs/06_Pipeline_and_Notebooks.md) · [Architecture Decisions](docs/07_Architecture_Decisions.md) · [Operations Runbook](docs/10_Operations_Runbook.md) |
-| Quality & ML | [Data Quality & Validation](docs/08_Data_Quality_and_Validation.md) · [Win-Probability Model](docs/09_Win_Probability_Model.md) |
+| 🎯 **Business** | [01 · Requirements (BRD 2.0)](docs/01_Business_Requirements_Document.md) · [02 · KPI Catalog](docs/02_KPI_Catalog.md) · [11 · Project Journey](docs/11_Project_Journey.md) |
+| 🗃️ **Data** | [03 · Source Assessment](docs/03_Data_Source_Assessment.md) · [04 · Data Model](docs/04_Data_Model.md) · [05 · Data Dictionary](docs/05_Data_Dictionary.md) |
+| 🛠️ **Engineering** | [06 · Pipeline & Notebooks](docs/06_Pipeline_and_Notebooks.md) · [07 · Architecture Decisions](docs/07_Architecture_Decisions.md) · [10 · Operations Runbook](docs/10_Operations_Runbook.md) |
+| ✅ **Quality & ML** | [08 · Data Quality & Validation](docs/08_Data_Quality_and_Validation.md) · [09 · Win-Probability Model](docs/09_Win_Probability_Model.md) |
+| 🚀 **Hands-on** | [12 · Step-by-Step Guide](docs/12_Step_by_Step_Guide.md) · [13 · Roadmap & Improvements](docs/13_Roadmap.md) · [Architecture diagrams](docs/architecture/) |
 
-## Repository structure
+## 🧭 Roadmap
+
+Next releases, ranked by value and effort ([full roadmap](docs/13_Roadmap.md)):
+
+| Release | Focus |
+|---|---|
+| **v2.4 · Efficiency** | Incremental Gold, weekly model retraining, CI tests on pull requests, API schema-change alerts |
+| **v2.5 · Experience** | Lighter web export loaded per page, pipeline-health page, accessibility pass, daily results digest |
+| **v3.0 · Insight** | Roster status and transactions, lineup- and bullpen-aware win model, player projections, calibration monitoring |
+
+## 🗂️ Repository structure
 
 ```
 ├── src/
 │   ├── shared/        config.py · mlb_api.py · pipeline.py · schemas.py
-│   ├── setup/         00_Create_Catalog_Schemas · 01_Create_Metadata_Tables
+│   ├── setup/         00_Create_Catalog_Schemas · 01_Create_Metadata_Tables · 02_Deploy_Jobs
 │   ├── bronze/        01_MLB_API_Extract · 02_MLB_API_Bronze
 │   ├── silver/        01_Silver_Dimensions · 02_Silver_Games · 03_Silver_Boxscores
 │   ├── gold/          01_Team_Metrics · 02_Player_Metrics · 03_Dominican_Players · 04_Semantic_Layer · 05_Game_Features
@@ -211,7 +276,7 @@ python tests/local_run.py --backfill 2025                      # a full season
 │   └── exports/       01_Web_Platform_Export
 ├── databricks.yml     Asset Bundle (deploy notebooks + jobs)
 ├── resources/         mlb_jobs.yml (bundle jobs) · jobs/mlb_performance_daily.job.json (UI import)
-├── docs/              11 documents: requirements, KPIs, sources, model, dictionary, notebooks, ADRs, quality, ML, runbook, changelog
+├── docs/              13 documents + architecture/ (draw.io and PNG, ES/EN)
 ├── powerbi/           build guide · measures.dax · theme
 ├── web/               template.html · build.py
 ├── scripts/           databricks_deploy.py (CI: Git folder pull + job update)
@@ -219,9 +284,26 @@ python tests/local_run.py --backfill 2025                      # a full season
 └── legacy/v1/         original daily-summary pipeline
 ```
 
-## Data source and licence
+## 🇩🇴 Resumen en español
 
-Data from the [MLB Stats API](https://statsapi.mlb.com), © MLB Advanced Media, L.P. Used for a
+**MLB Performance Intelligence Platform** es una plataforma de datos automatizada en **Databricks** que
+convierte la API pública de estadísticas de la MLB en respuestas para analistas y aficionados: rendimiento de
+equipos y jugadores, forma reciente, enfrentamientos directos, jugadores por país (con foco en la República
+Dominicana) y la probabilidad de victoria de cada próximo juego.
+
+- **Ingesta:** 6 endpoints de la MLB Stats API, extracción incremental, archivos crudos inmutables y sin duplicados (SHA-256).
+- **Lakehouse:** arquitectura Medallion (Bronze → Silver → Gold) con Delta Lake, Auto Loader, `MERGE` incremental y Unity Catalog.
+- **Calidad:** 14 reglas automáticas; récord y carreras conciliados **90/90** con las posiciones oficiales de la MLB.
+- **Modelo:** regresión logística con variables sin fuga de datos; **56.0 %** de acierto en una temporada no vista (52.9 % si se elige siempre al local).
+- **Automatización:** Lakeflow Job de 13 tareas a las 06:07 (hora RD), despliegue y publicación con GitHub Actions.
+- **Consumo:** [plataforma web bilingüe](https://stanly06.github.io/mlb-intelligence/) de 9 páginas y modelo de Power BI.
+
+Diagrama: [arquitectura en español](docs/architecture/architecture_es.png) · Guía: [paso a paso](docs/12_Step_by_Step_Guide.md) ·
+Requerimientos: [BRD](docs/01_Business_Requirements_Document.md) · Mejoras: [roadmap](docs/13_Roadmap.md)
+
+## ⚖️ Data source and licence
+
+Data from the [MLB Stats API](https://statsapi.mlb.com), © MLB Advanced Media, L.P. The MLB logo in the architecture diagram is © MLB and only identifies the data source. Used for a
 non-commercial portfolio project; not affiliated with or endorsed by MLB.
 
 ---

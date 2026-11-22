@@ -48,6 +48,18 @@ were derivable, but team rankings could not be built from player-season tables (
 tables from the game grain, validated against MLB's official team stats (batting 90 / 90 equal), then the League
 page: KPIs vs previous season, monthly trends, team offense and pitching rankings.
 
+## v2.3.1 — Operating on Free Edition (November 2026)
+
+The Databricks Free Edition usage quota stopped runs with `RESOURCE_EXHAUSTED` and temporarily disabled new
+runs. The deploy script now treats these limits as warnings, the job runs weekly in the off-season, the refresh
+workflow retries five times a day and accepts data up to 8 days old ([10](10_Operations_Runbook.md)).
+
+## Documentation refresh (November 2026)
+
+Editable draw.io architecture in Spanish and English ([`architecture/`](architecture/)), a step-by-step
+build guide ([12](12_Step_by_Step_Guide.md)), BRD 2.0 with requirement traceability ([01](01_Business_Requirements_Document.md))
+and a ranked roadmap ([13](13_Roadmap.md)).
+
 ---
 
 ## Lessons
