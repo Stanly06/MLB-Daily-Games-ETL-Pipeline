@@ -322,14 +322,28 @@ const IMG = {
 const initials = n => String(n || "").split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("");
 const logo = (id, size = 44) => id ? `<span class="logo" style="--s:${size}px"><b>${esc(abbr(id))}</b><img data-img src="${IMG.logo(id)}" alt="${esc((TEAMS.get(id) || {}).team_name || "")}" loading="lazy"></span>` : "";
 const thumb = id => `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_96,q_auto:best/v1/people/${id}/headshot/67/current`;
-const pcell = id => `<span class="pc"><span class="av"><b>${esc(initials(pname(id)))}</b><img data-img src="${thumb(id)}" alt="" decoding="async"></span><span>${esc(pname(id))}</span></span>`;
+const pcell = id => `<span class="pc"><span class="av"><b>${esc(initials(pname(id)))}</b><img data-img data-ph crossorigin="anonymous" src="${thumb(id)}" alt="" decoding="async"></span><span>${esc(pname(id))}</span></span>`;
 const tcell = id => `<span class="pc">${logo(id, 22)}<span>${esc(abbr(id))}</span></span>`;
-const shot = (pid, name) => `<span class="shot"><b>${esc(initials(name))}</b><img data-img src="${IMG.headshot(pid)}" alt="${esc(name)}" loading="lazy"></span>`;
+const shot = (pid, name) => `<span class="shot"><b>${esc(initials(name))}</b><img data-img data-ph crossorigin="anonymous" src="${IMG.headshot(pid)}" alt="${esc(name)}" loading="lazy"></span>`;
+// MLB answers a missing headshot with a generic "home plate" image (navy edges, white plate in the middle)
+// instead of an error. Headshots carry data-ph: when that placeholder arrives, the initials badge stays instead.
+function isPlaceholder(img) {
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, 16, 16);
+    const px = (i, j) => x.getImageData(i, j, 1, 1).data;
+    const navy = p => p[2] > p[0] + 30 && p[0] < 70 && p[1] < 90;
+    const white = p => p[0] > 225 && p[1] > 225 && p[2] > 225;
+    return navy(px(1, 1)) && navy(px(14, 14)) && white(px(8, 7));
+  } catch (e) { return false; }
+}
 function wireImages() {
   document.querySelectorAll("img[data-img]").forEach(img => {
     const drop = () => img.remove();
+    const check = () => { if (img.hasAttribute("data-ph") && isPlaceholder(img)) drop(); };
     img.addEventListener("error", drop, { once: true });
-    if (img.complete && img.naturalWidth === 0 && img.currentSrc) drop();
+    img.addEventListener("load", check, { once: true });
+    if (img.complete) { if (img.naturalWidth === 0 && img.currentSrc) drop(); else if (img.naturalWidth > 0) check(); }
   });
 }
 const CTRY_ES = { "Dominican Republic": "República Dominicana", USA: "Estados Unidos", Mexico: "México", Japan: "Japón", Canada: "Canadá",
