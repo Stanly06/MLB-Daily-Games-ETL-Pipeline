@@ -95,6 +95,9 @@ tr.click { cursor: pointer; }
 .shot { position: relative; display: grid; place-items: center; width: 132px; max-width: 100%; aspect-ratio: 213 / 320; flex: none; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .shot b { font-family: var(--f-display); font-size: 44px; font-weight: 700; color: var(--muted); }
 .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot img.cm { object-position: center 22%; }
+.pcredit { display: block; max-width: 132px; margin-top: 6px; font-size: 11px; line-height: 1.3; color: var(--muted); text-decoration: underline; }
+.pcredit[hidden] { display: none; }
 .hero { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: center; }
 .hero .meta { display: grid; gap: 8px; min-width: 0; flex: 1 1 260px; }
 .hero .pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -249,7 +252,7 @@ const I = {
     h2hLede:"Récord directo entre dos equipos y cada juego en que se enfrentaron.", leadersLede:"Líderes de la liga. Promedios y efectividad entre jugadores calificados.",
     lgLede:"Panorama de toda la MLB: indicadores de la liga, tendencias ofensivas, rankings de ofensiva y pitcheo por equipo, equilibrio competitivo y posiciones por división.", lgKpi:"Indicadores de la liga", lgPrimary:"Principales", lgAdvanced:"Avanzados", totalRuns:"Carreras", rpg:"Carreras por equipo", hrpg:"Jonrones por equipo", bothTeams:"{v} por juego (ambos equipos)", lgVs:"vs {s}", lgNoPrev:"Sin temporada anterior para comparar", defs:"Cómo se calcula cada indicador", lgTrends:"Tendencias ofensivas", lgTrendsLede:"Evolución mes a mes por juego de equipo. Marzo se agrupa con abril y octubre con septiembre porque tienen muy pocos juegos.", lgTrendsPost:"La postemporada se juega casi entera en octubre, así que se compara temporada por temporada.", cmpPrev:"Comparar con {s}", onlyS:"Solo {s}", allMLB:"Toda MLB", lgPerf:"Rendimiento por equipo", offRank:"Ranking ofensivo", pitRank:"Pitcheo por equipo", offRankLede:"Los equipos ordenados por la métrica elegida; toca un encabezado de la tabla para cambiarla.", pitRankLede:"Menor es mejor en ERA, WHIP, BB/9, HR/9 y FIP; mayor es mejor en SO y K/9.", lgAvgLine:"Línea punteada: {l} ({v}).", better:"Verde: mejor que el promedio; rojo: peor.", competitive:"Análisis competitivo", pending:"Esta sección estará disponible después de la próxima actualización diaria de datos.", teamGames:"juegos de equipo", smallSample:"Postemporada: pocos juegos por equipo, interpreta los rankings con cautela.", eraNote:"ERA y FIP usan la suma de las carreras limpias de cada lanzador; MLB calcula el ERA de equipo con las carreras limpias del equipo, que pueden ser hasta 4 menos por temporada (≤ 0.03 de ERA).", ipNote:"IP = outs ÷ 3; 1450.2 significa 1450⅔ innings.", m_rpg:"Carreras/juego", m_hrpg:"HR/juego", m_sopg:"Ponches/juego", m_bbpg:"Bases por bolas/juego", m_avg:"AVG", m_obp:"OBP", m_slg:"SLG", m_ops:"OPS", m_iso:"ISO", m_r:"Carreras", m_hr:"Jonrones", m_so:"Ponches", m_era:"ERA", m_whip:"WHIP", m_k9:"K/9", m_bb9:"BB/9", m_hr9:"HR/9", m_fip:"FIP", tip_games:"Juegos completados en la temporada y el tipo seleccionados.", tip_runs:"Carreras anotadas por todos los equipos.", tip_rpg:"Carreras ÷ juegos de equipo (cada juego cuenta una vez por equipo), como lo publica MLB.", tip_hr:"Jonrones de todos los equipos.", tip_hrpg:"Jonrones ÷ juegos de equipo.", tip_att:"Asistencia promedio por juego, ponderada por el número de juegos de cada día.", tip_mk:"Juegos que se jugaron en otra fecha tras un aplazamiento.", tip_avg:"Hits ÷ turnos al bate, con los totales de toda la liga.", tip_obp:"(H + BB + HBP) ÷ (AB + BB + HBP + SF), con totales.", tip_slg:"Bases totales ÷ turnos al bate, con totales.", tip_ops:"OBP + SLG, cada uno calculado con los totales de la liga (no es un promedio de los OPS de los equipos).", tip_iso:"SLG − AVG: poder puro.", tip_era:"9 × carreras limpias ÷ innings lanzados.", tip_whip:"(Bases por bolas + hits) ÷ innings lanzados.", tip_k9:"9 × ponches ÷ innings lanzados.", tip_bb9:"9 × bases por bolas ÷ innings lanzados.", tip_hr9:"9 × jonrones permitidos ÷ innings lanzados.", tip_fip:"(13·HR + 3·(BB + HBP) − 2·K) ÷ IP + constante de la temporada (ERA de la liga − FIP sin constante), la misma regla que el FIP de los jugadores.", tip_sopg:"Ponches de los bateadores ÷ juegos de equipo.", tip_bbpg:"Bases por bolas recibidas ÷ juegos de equipo.",
     repo:"Repositorio", portfolio:"Portafolio", createdBy:"Creado por", creatorRole:"Analista de BI y Datos · Ingeniero industrial", creatorBio:"Diseñó y construyó esta plataforma de punta a punta: pipeline en Databricks (Bronze → Silver → Gold), controles de calidad, modelo de predicción, automatización diaria y la web.", docs:"Documentación",
-    foot:"Fuente: MLB Stats API (© MLB Advanced Media), procesada en Databricks (Bronze → Silver → Gold). Proyecto de portafolio de Stanly Fernández, sin fines comerciales." },
+    foot:"Fuente: MLB Stats API (© MLB Advanced Media), procesada en Databricks (Bronze → Silver → Gold). Fotos: MLB o, si MLB no la tiene, Wikimedia Commons (licencias libres; autor y licencia en el enlace de cada foto). Proyecto de portafolio de Stanly Fernández, sin fines comerciales.", photo:"Foto: Wikimedia Commons · autor y licencia" },
   en: { season:"Season", type:"Type", "Regular Season":"Regular season", Postseason:"Postseason",
     league:"League", team:"Team", player:"Player", h2h:"Head-to-head", leaders:"Leaders", dr:"Countries", quality:"Quality",
     asof:"Data through", games:"Games", avgRuns:"Runs per game", hr:"Home runs", att:"Avg attendance",
@@ -289,7 +292,7 @@ const I = {
     h2hLede:"Head-to-head record between two teams and every game they played.", leadersLede:"League leaders. Rate stats among qualified players.",
     lgLede:"All of MLB at a glance: league indicators, offensive trends, team offense and pitching rankings, competitive balance and division standings.", lgKpi:"League indicators", lgPrimary:"Primary", lgAdvanced:"Advanced", totalRuns:"Runs", rpg:"Runs per team game", hrpg:"HR per team game", bothTeams:"{v} per game (both teams)", lgVs:"vs {s}", lgNoPrev:"No previous season to compare", defs:"How each indicator is calculated", lgTrends:"Offensive trends", lgTrendsLede:"Month by month, per team game. March is grouped with April and October with September because they have very few games.", lgTrendsPost:"The postseason is played almost entirely in October, so it is compared season by season.", cmpPrev:"Compare with {s}", onlyS:"{s} only", allMLB:"All MLB", lgPerf:"Team performance", offRank:"Offensive rankings", pitRank:"Team pitching", offRankLede:"Teams ranked by the selected metric; tap a table header to change it.", pitRankLede:"Lower is better for ERA, WHIP, BB/9, HR/9 and FIP; higher is better for SO and K/9.", lgAvgLine:"Dashed line: {l} ({v}).", better:"Green: better than average; red: worse.", competitive:"Competitive analysis", pending:"This section will be available after the next daily data refresh.", teamGames:"team games", smallSample:"Postseason: few games per team, read the rankings with caution.", eraNote:"ERA and FIP use the sum of each pitcher's earned runs; MLB computes team ERA with team earned runs, which can be up to 4 fewer per season (≤ 0.03 ERA).", ipNote:"IP = outs ÷ 3; 1450.2 means 1450⅔ innings.", m_rpg:"Runs/game", m_hrpg:"HR/game", m_sopg:"Strikeouts/game", m_bbpg:"Walks/game", m_avg:"AVG", m_obp:"OBP", m_slg:"SLG", m_ops:"OPS", m_iso:"ISO", m_r:"Runs", m_hr:"Home runs", m_so:"Strikeouts", m_era:"ERA", m_whip:"WHIP", m_k9:"K/9", m_bb9:"BB/9", m_hr9:"HR/9", m_fip:"FIP", tip_games:"Completed games in the selected season and type.", tip_runs:"Runs scored by all teams.", tip_rpg:"Runs ÷ team games (each game counts once per team), as MLB publishes it.", tip_hr:"Home runs by all teams.", tip_hrpg:"Home runs ÷ team games.", tip_att:"Average attendance per game, weighted by the number of games each day.", tip_mk:"Games played on another date after a postponement.", tip_avg:"Hits ÷ at-bats, using league totals.", tip_obp:"(H + BB + HBP) ÷ (AB + BB + HBP + SF), using totals.", tip_slg:"Total bases ÷ at-bats, using totals.", tip_ops:"OBP + SLG, each from league totals (not an average of team OPS).", tip_iso:"SLG − AVG: raw power.", tip_era:"9 × earned runs ÷ innings pitched.", tip_whip:"(Walks + hits) ÷ innings pitched.", tip_k9:"9 × strikeouts ÷ innings pitched.", tip_bb9:"9 × walks ÷ innings pitched.", tip_hr9:"9 × home runs allowed ÷ innings pitched.", tip_fip:"(13·HR + 3·(BB + HBP) − 2·K) ÷ IP + season constant (league ERA − FIP without constant), the same rule as player FIP.", tip_sopg:"Batter strikeouts ÷ team games.", tip_bbpg:"Walks drawn ÷ team games.",
     repo:"Repository", portfolio:"Portfolio", createdBy:"Created by", creatorRole:"BI & Data Analyst · Industrial engineer", creatorBio:"Designed and built this platform end to end: Databricks pipeline (Bronze → Silver → Gold), data-quality checks, prediction model, daily automation and the website.", docs:"Documentation",
-    foot:"Source: MLB Stats API (© MLB Advanced Media), processed on Databricks (Bronze → Silver → Gold). Non-commercial portfolio project by Stanly Fernández." },
+    foot:"Source: MLB Stats API (© MLB Advanced Media), processed on Databricks (Bronze → Silver → Gold). Photos: MLB or, when MLB has none, Wikimedia Commons (free licenses; author and license on each photo's link). Non-commercial portfolio project by Stanly Fernández.", photo:"Photo: Wikimedia Commons · author and license" },
 };
 let lang = "es";
 try { lang = localStorage.getItem("mlb-lang") || "es"; } catch (e) {}
@@ -321,10 +324,15 @@ const IMG = {
 };
 const initials = n => String(n || "").split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join("");
 const logo = (id, size = 44) => id ? `<span class="logo" style="--s:${size}px"><b>${esc(abbr(id))}</b><img data-img src="${IMG.logo(id)}" alt="${esc((TEAMS.get(id) || {}).team_name || "")}" loading="lazy"></span>` : "";
+// Commons photos: [file, path, thumbnail name]; thumbnails use Wikimedia's standard widths (120, 330).
+const PHOTOS = new Map(RAW.photos ? RAW.photos.rows.map(([id, file, path, th]) => [id, { file, path, th }]) : []);
+const commons = (id, w) => { const p = PHOTOS.get(id); return p ? `https://thumb.wikimedia.org/wikipedia/commons/thumb/${p.path}/${w}px-${p.th}` : ""; };
+const commonsPage = id => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String((PHOTOS.get(id) || {}).file || "").replace(/ /g, "_"))}`;
+const alt = (id, w) => PHOTOS.has(id) ? ` data-alt="${esc(commons(id, w))}"` : "";
 const thumb = id => `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_96,q_auto:best/v1/people/${id}/headshot/67/current`;
-const pcell = id => `<span class="pc"><span class="av"><b>${esc(initials(pname(id)))}</b><img data-img data-ph crossorigin="anonymous" src="${thumb(id)}" alt="" decoding="async"></span><span>${esc(pname(id))}</span></span>`;
+const pcell = id => `<span class="pc"><span class="av"><b>${esc(initials(pname(id)))}</b><img data-img data-ph${alt(id, 120)} crossorigin="anonymous" src="${thumb(id)}" alt="" decoding="async" loading="lazy"></span><span>${esc(pname(id))}</span></span>`;
 const tcell = id => `<span class="pc">${logo(id, 22)}<span>${esc(abbr(id))}</span></span>`;
-const shot = (pid, name) => `<span class="shot"><b>${esc(initials(name))}</b><img data-img data-ph crossorigin="anonymous" src="${IMG.headshot(pid)}" alt="${esc(name)}" loading="lazy"></span>`;
+const shot = (pid, name) => `<span class="shot"><b>${esc(initials(name))}</b><img data-img data-ph${alt(pid, 330)} crossorigin="anonymous" src="${IMG.headshot(pid)}" alt="${esc(name)}" loading="lazy"></span>`;
 // MLB answers a missing headshot with a generic "home plate" image (navy edges, white plate in the middle)
 // instead of an error. Headshots carry data-ph: when that placeholder arrives, the initials badge stays instead.
 function isPlaceholder(img) {
@@ -340,10 +348,23 @@ function isPlaceholder(img) {
 function wireImages() {
   document.querySelectorAll("img[data-img]").forEach(img => {
     const drop = () => img.remove();
-    const check = () => { if (img.hasAttribute("data-ph") && isPlaceholder(img)) drop(); };
-    img.addEventListener("error", drop, { once: true });
-    img.addEventListener("load", check, { once: true });
-    if (img.complete) { if (img.naturalWidth === 0 && img.currentSrc) drop(); else if (img.naturalWidth > 0) check(); }
+    // No official headshot: try the free Commons photo once, then keep the initials.
+    const next = () => {
+      const a = img.dataset.alt;
+      if (!a) return drop();
+      delete img.dataset.alt; img.removeAttribute("data-ph"); img.removeAttribute("crossorigin");
+      img.classList.add("cm"); img.title = t("photo"); img.src = a;
+    };
+    const check = () => {
+      if (img.classList.contains("cm")) {  // Commons photo shown: reveal its credit link on the player page
+        const c = img.closest(".hero") && img.closest(".hero").querySelector(".pcredit"); if (c) c.hidden = false;
+        return;
+      }
+      if (img.hasAttribute("data-ph") && isPlaceholder(img)) next();
+    };
+    img.addEventListener("error", () => (img.dataset.alt ? next() : drop()));
+    img.addEventListener("load", check);
+    if (img.complete) { if (img.naturalWidth === 0 && img.currentSrc) next(); else if (img.naturalWidth > 0) check(); }
   });
 }
 const CTRY_ES = { "Dominican Republic": "República Dominicana", USA: "Estados Unidos", Mexico: "México", Japan: "Japón", Canada: "Canadá",
@@ -689,7 +710,7 @@ function viewPlayer() {
     <section><h3>${t("player")}</h3>
       <div class="row"><input type="search" id="f-q" placeholder="${t("search")}" value="${esc(S.q)}" autocomplete="off" aria-label="${t("search")}"></div>
       <div class="results" id="q-res" style="margin-top:8px"></div></section>
-    <section class="panel hero">${shot(S.player, p.player_name)}
+    <section class="panel hero"><div class="ph">${shot(S.player, p.player_name)}${PHOTOS.has(S.player) ? `<a class="pcredit" hidden href="${commonsPage(S.player)}" target="_blank" rel="noreferrer">${t("photo")}</a>` : ""}</div>
       <div class="meta">
         <div class="profile"><span class="nm">${esc(p.player_name)}</span><span class="chip">${esc(p.primary_position || "")}</span></div>
         ${p.current_team_id ? `<div class="team-line">${logo(p.current_team_id, 40)}<span><span class="note">${t("currentTeam")}</span><br><b>${esc((TEAMS.get(p.current_team_id) || {}).team_name || "")}</b></span></div>` : ""}
