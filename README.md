@@ -13,6 +13,7 @@
   <a href="https://stanly06.github.io/mlb-intelligence/"><img src="https://img.shields.io/badge/Live_platform-ES%20%7C%20EN-002D72?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live platform"/></a>
   <a href="docs/12_Step_by_Step_Guide.md"><img src="https://img.shields.io/badge/Step--by--step_guide-D50032?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Step-by-step guide"/></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-13_documents-15803D?style=for-the-badge&logo=bookstack&logoColor=white" alt="Documentation"/></a>
+  <a href="https://youtu.be/9-r3s-l7B14"><img src="https://img.shields.io/badge/Video_walkthrough-15_min-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video walkthrough"/></a>
 </p>
 
 <p align="center">
@@ -27,6 +28,13 @@
   <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
   <img src="https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
   <img src="https://img.shields.io/badge/REST_API-MLB_Stats-041E42?style=flat-square&logo=json&logoColor=white" alt="MLB Stats API"/>
+</p>
+
+## 🎬 Video walkthrough
+
+<p align="center">
+  <a href="https://youtu.be/9-r3s-l7B14"><img src="assets/video_thumbnail.jpg" width="640" alt="Watch the 15-minute video walkthrough on YouTube"/></a><br/>
+  <sub>15 minutes, in Spanish with chapters (English auto-dubbing on YouTube): business requirements, architecture, the Databricks notebooks layer by layer, data quality, the win-probability model, orchestration, CI/CD and a tour of the web platform.</sub>
 </p>
 
 <p align="center">
