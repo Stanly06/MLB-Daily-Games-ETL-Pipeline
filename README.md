@@ -160,7 +160,8 @@ The player-game key became `(game_pk, player_id, team_id)` and the tables were r
 [`src/gold/05_Gold_Game_Features`](src/gold/05_Gold_Game_Features.ipynb) builds one row per game with
 **point-in-time** features (as-of joins: only games played before first pitch count), and
 [`src/ml/01_Win_Probability_Model`](src/ml/01_Win_Probability_Model.ipynb) trains on 2024–2025 and tests
-on the full 2026 season, which the model never saw:
+on the full 2026 season, which the model never saw. A Spanish walkthrough with every stage and line explained is in
+[`src/ml/01_Win_Probability_Model_Documentado_ES`](src/ml/01_Win_Probability_Model_Documentado_ES.ipynb) (same code).
 
 | Model (test season 2026, 2,465 games) | Accuracy | Log loss | Brier |
 |---|---|---|---|
@@ -279,7 +280,7 @@ Next releases, ranked by value and effort ([full roadmap](docs/13_Roadmap.md)):
 │   ├── bronze/        01_MLB_API_Extract · 02_MLB_API_Bronze
 │   ├── silver/        01_Silver_Dimensions · 02_Silver_Games · 03_Silver_Boxscores
 │   ├── gold/          01_Team_Metrics · 02_Player_Metrics · 03_Dominican_Players · 04_Semantic_Layer · 05_Game_Features
-│   ├── ml/            01_Win_Probability_Model
+│   ├── ml/            01_Win_Probability_Model · 01_Win_Probability_Model_Documentado_ES (Spanish walkthrough)
 │   ├── quality/       01_Data_Quality_Checks
 │   └── exports/       01_Web_Platform_Export
 ├── databricks.yml     Asset Bundle (deploy notebooks + jobs)
