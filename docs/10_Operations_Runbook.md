@@ -16,10 +16,20 @@ something fails.
 | 07:41, 09:41, 11:41, 14:41, 18:41 | Download the export, validate it, rebuild and publish the page if the data changed | GitHub Actions `refresh-mlb-platform.yml` |
 
 **Off-season (5 Nov – 14 Mar):** there are no games, so the deploy script schedules the job weekly (Mondays 06:07)
-instead of daily, to stay inside the Databricks Free Edition usage quota. The page accepts data up to 8 days old.
+instead of daily, to stay inside the Databricks Free Edition usage quota. The page accepts data up to 8 days old; in the off-season an export up to 28 days old only raises a warning.
 
 GitHub schedules are best-effort (they can be late or skipped); the several refresh attempts make the daily
 publication reliable. A run without new data publishes nothing.
+
+### Current status and key dates
+
+| Date | What happens |
+|---|---|
+| 28 Oct 2026 | Last game of the 2026 season (World Series Game 5); the season is fully loaded |
+| 28 Dec 2026 | Latest weekly production run: 14 / 14 data-quality checks pass |
+| Mondays through 8 Mar 2027 | Weekly off-season runs |
+| 15 Mar 2027 | The 05:31 deploy puts the job back on a daily schedule |
+| 24 Mar 2027 | First 2027 regular-season game, per the loaded calendar (2,430 scheduled games) |
 
 ## 2. Built-in safeguards
 

@@ -7,17 +7,18 @@ built next. Items are ranked by **value ÷ effort** and tagged with the requirem
 
 ---
 
-## 1. Current state (v2.3, November 2026)
+## 1. Current state (v2.3.2, December 2026)
 
 | Area | Status |
 |---|---|
-| Ingestion | 6 MLB Stats API endpoints, incremental, SHA-256 dedup, backfill 2024–2026 |
+| Ingestion | 6 MLB Stats API endpoints, incremental, SHA-256 dedup, 2024–2026 history complete |
 | Lakehouse | Bronze → Silver (MERGE) → Gold, 20+ KPI objects, star schema |
-| Quality | 14 checks, 90/90 reconciliation with official standings |
-| ML | Win probability, 56.0 % accuracy on an unseen season (home-team baseline 52.9 %) |
+| Quality | 14 checks, 14 / 14 passing on 28 Dec 2026; 90/90 reconciliation with official standings |
+| ML | Win probability, 56.1 % accuracy on the full 2026 season, unseen in training (home-team baseline 52.9 %) |
 | Automation | 13-task Lakeflow Job, CI deploy, 5 publishing attempts per day, off-season weekly schedule |
 | Consumption | Bilingual 9-page web platform, Power BI model |
-| Documentation | 13 documents, editable draw.io architecture (ES/EN) |
+| Documentation | 13 documents in English and Spanish, editable draw.io architecture (ES/EN), 15-minute video |
+| Season | 2026 closed on 28 Oct; off-season weekly runs until 14 Mar 2027 |
 
 **Known limits:** Free Edition daily quota; Gold is fully recomputed each run; the web page is a single
 ~12 MB HTML file; no CI tests on pull requests; no roster status or injuries; model uses team-level
@@ -25,7 +26,18 @@ features only.
 
 ---
 
-## 2. Improvements to what exists
+## 2. Dated to-do items
+
+| Deadline | Item | Why |
+|---|---|---|
+| Before 24 Mar 2027 | Pin `test_season = 2026` in the job (or add a minimum-games rule) until 2027 has enough completed games | By default the model tests on the latest regular season with games; on a few 2027 games its metrics would be unstable |
+| 15 Mar 2027 | Confirm the job is back on a daily schedule and the page shows the probable starters of the first game | The deploy switches the schedule to daily from that date |
+| First week of the 2027 season | Check that DQ-014 flags incomplete team-seasons while 2027 is in progress and that official standings still reconcile | First season that starts with the platform in production |
+| Before the 2027 season | Add `2027` to the job's `seasons` parameter for future backfills | Daily mode already follows the calendar; the parameter only affects `mode=backfill` |
+
+---
+
+## 3. Improvements to what exists
 
 | # | Improvement | Why | Effort | Priority |
 |---|---|---|---|---|
@@ -44,7 +56,7 @@ Effort: S = a few hours · M = one or two days · L = a week or more.
 
 ---
 
-## 3. New capabilities
+## 4. New capabilities
 
 | # | Capability | What it answers | Source | Effort |
 |---|---|---|---|---|
@@ -60,7 +72,7 @@ Effort: S = a few hours · M = one or two days · L = a week or more.
 
 ---
 
-## 4. Suggested sequence
+## 5. Suggested sequence
 
 | Release | Contents | Goal |
 |---|---|---|
@@ -71,9 +83,9 @@ Effort: S = a few hours · M = one or two days · L = a week or more.
 
 ---
 
-## 5. Ideas for the portfolio
+## 6. Ideas for the portfolio
 
-- A **2-minute demo video** walking through the architecture and the live platform.
+- ✅ Done (December 2026): a 15-minute video walkthrough of the architecture and the live platform, [on YouTube](https://youtu.be/9-r3s-l7B14).
 - A **"lessons learned" post**: the Danny Jansen edge case, the Free Edition quota, postponed games.
 - A **GIF** at the top of the README showing the player page and the head-to-head view.
 - Reuse the same architecture for another sport (NBA, soccer) to show the pattern is portable.

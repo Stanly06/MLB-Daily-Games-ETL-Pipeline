@@ -5,6 +5,10 @@
 <h1 align="center">⚾ MLB Performance Intelligence Platform</h1>
 
 <p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
   <b>MLB Stats API → Databricks Lakehouse → win-probability model → bilingual web platform and Power BI</b><br/>
   Every regular-season and postseason game since 2024, at game, team and player level, refreshed automatically.
 </p>
@@ -45,15 +49,16 @@
   <a href="#-automation">Automation</a> ·
   <a href="#-run-it-yourself">Run it</a> ·
   <a href="#-documentation">Docs</a> ·
+  <a href="#-status-and-key-dates">Status</a> ·
   <a href="#-roadmap">Roadmap</a> ·
-  <a href="#-resumen-en-español">Español</a>
+  <a href="README.es.md">Español</a>
 </p>
 
 ---
 
 ## 📈 At a glance
 
-| **7,416** games<br/><sub>2024 – 2026, regular season + postseason</sub> | **219,717** player lines<br/><sub>156,064 batting · 63,653 pitching</sub> | **90 / 90** team-seasons<br/><sub>reconciled with official MLB standings</sub> | **56.0 %** accuracy<br/><sub>win model on an unseen season (baseline 52.9 %)</sub> |
+| **7,418** games<br/><sub>2024, 2025 and 2026 seasons complete, regular season + postseason</sub> | **219,856** player lines<br/><sub>156,156 batting · 63,700 pitching</sub> | **90 / 90** team-seasons<br/><sub>reconciled with official MLB standings</sub> | **56.1 %** accuracy<br/><sub>win model on an unseen season (baseline 52.9 %)</sub> |
 |:---:|:---:|:---:|:---:|
 | **6** API endpoints<br/><sub>schedule · boxscore · people · teams · venues · standings</sub> | **13** automated tasks<br/><sub>Lakeflow Job, daily at 06:07 Santo Domingo</sub> | **14** data-quality checks<br/><sub>a critical failure blocks publishing</sub> | **9** web pages<br/><sub>Spanish and English, on GitHub Pages</sub> |
 
@@ -133,20 +138,21 @@ Details: [Data Model & Architecture](docs/04_Data_Model.md) · [Data Source Asse
 - **Innings pitched** are stored as exact outs (`"6.1"` = 19 outs) to avoid decimal errors in ERA, WHIP and FIP.
 - **Scoring corrections**: daily mode re-checks the last 3 days of boxscores; unchanged responses are skipped by hash, changed ones flow through `MERGE`.
 - **Player-game grain includes the team**: one player once appeared for both teams in a single game (see Results).
+- **"If necessary" games**: games 6 and 7 of a series that ended early stay *Scheduled* in the API; non-completed games dated in the past are excluded from the calendar and the predictions.
 - **Shared code** (`src/shared/`): API client, run logging, MERGE helper, watermarks and `from_json` schemas are written once and imported by every notebook.
 
 ## ✅ Results (validated)
 
-Local end-to-end run on real API data, seasons 2024–2026 (through World Series Game 1, 23 Oct 2026):
+Production run on Databricks, 28 Dec 2026, seasons 2024–2026 complete (through the last World Series game, 28 Oct 2026):
 
 | Check | Result |
 |---|---|
-| Games loaded | 7,416 in scope · 7,414 completed (2 rain-cancelled), every completed game with a boxscore |
-| Player lines | 156,064 batting · 63,653 pitching · 2,101 player profiles |
-| Boxscore downloads | 7,414 requests, 0 failures (~2 min with 8 concurrent requests) |
-| Sum of player runs = team runs, per game (DQ-009) | 14,828 / 14,828 team-games |
-| Runs allowed by pitchers = opponent runs (DQ-010) | 14,828 / 14,828 |
+| Games loaded | 7,418 completed games, every one with a boxscore (DQ-001); 2 rain-cancelled games are kept out of every KPI |
+| Player lines | 156,156 batting · 63,700 pitching · 2,077 players with stats, every one with a profile |
+| Sum of player runs = team runs, per game (DQ-009) | 14,836 / 14,836 team-games |
+| Runs allowed by pitchers = opponent runs (DQ-010) | 14,836 / 14,836 |
 | **W, L, runs scored, runs allowed vs official MLB standings (DQ-013)** | **90 / 90 team-seasons, exact match** |
+| Data-quality checks | 14 / 14 pass |
 | Daily incremental re-run | unchanged responses skipped by hash; no duplicates |
 
 **A real edge case the checks caught.** The first full load failed DQ-005 (duplicate player-game row).
@@ -163,16 +169,16 @@ The player-game key became `(game_pk, player_id, team_id)` and the tables were r
 on the full 2026 season, which the model never saw. A Spanish walkthrough with every stage and line explained is in
 [`src/ml/01_Win_Probability_Model_Documentado_ES`](src/ml/01_Win_Probability_Model_Documentado_ES.ipynb) (same code).
 
-| Model (test season 2026, 2,465 games) | Accuracy | Log loss | Brier |
+| Model (test season 2026, 2,469 games) | Accuracy | Log loss | Brier |
 |---|---|---|---|
 | Always the home team | 52.9 % | 0.692 | 0.249 |
 | Team with the better record | 54.1 % | 0.697 | 0.252 |
-| **Logistic regression (selected)** | **56.0 %** | **0.682** | **0.244** |
-| Gradient boosting | 53.9 % | 0.692 | 0.249 |
+| **Logistic regression (selected)** | **56.1 %** | **0.682** | **0.244** |
+| Gradient boosting | 53.5 % | 0.692 | 0.249 |
 
 Calibration on the test season: when the model gave the favourite 60–65 %, the favourite won 63.9 %;
-55–60 % → 55.6 %; 65–70 % → 66.7 %. Gradient boosting reached 64 % accuracy on training data but only
-54 % on the test season (overfitting), so the selection by test log loss kept the simpler model. Upcoming
+55–60 % → 55.7 %; 65–70 % → 66.7 %. Gradient boosting reached 64 % accuracy on training data but only
+53.5 % on the test season (overfitting), so the selection by test log loss kept the simpler model. Upcoming
 games are scored daily with the probable starters announced by MLB. Probabilities, not certainties: the
 best public MLB models pick 55–60 % of winners.
 
@@ -196,11 +202,21 @@ extract_mlb_api → bronze_ingest ─┬→ silver_dimensions ──────
 | `deploy-mlb-databricks.yml` | daily 05:31 Santo Domingo | Pulls the workspace Git folder to the latest `main` and updates both jobs from this repository ([`scripts/databricks_deploy.py`](scripts/databricks_deploy.py)); never starts a backfill |
 | `refresh-mlb-platform.yml` | 07:41 · 09:41 · 11:41 · 14:41 · 18:41 Santo Domingo | Downloads the Gold export, validates it (freshness, completeness, no critical DQ failures), rebuilds the web platform and publishes it if it changed |
 
-**Off-season (5 Nov – 14 Mar):** no games, so the daily job runs on Mondays only to stay inside the Databricks
-Free Edition usage quota. Details in the [Operations Runbook](docs/10_Operations_Runbook.md).
-
 Job parameters reach every notebook as widgets: `mode` (`daily` / `backfill`), `seasons`,
 `start_date` / `end_date`, `lookback_days`, `refresh_people`, `full_refresh`.
+
+## 📅 Status and key dates
+
+| Item | Detail |
+|---|---|
+| **Status** | ✅ In production. The 2026 season is closed and fully loaded |
+| **Last production run** | 28 Dec 2026: 14 / 14 data-quality checks pass |
+| **Off-season** | 5 Nov – 14 Mar: the job runs on Mondays only, to stay inside the Databricks Free Edition usage quota |
+| **15 Mar 2027** | The job goes back to a daily schedule |
+| **24 Mar 2027** | First 2027 regular-season game; the 2,430-game calendar is already loaded and scored by the model |
+| **To do before 24 Mar** | Pin the model's test season to 2026 until 2027 has enough games ([details](docs/13_Roadmap.md#2-dated-to-do-items)) |
+
+Daily operation and what to do when something fails: [Operations Runbook](docs/10_Operations_Runbook.md).
 
 ## 🚀 Run it yourself
 
@@ -249,13 +265,15 @@ python tests/local_run.py --backfill 2025                      # a full season
 ## 📊 Dashboard
 
 - **Power BI**: model, relationships, 7 report pages and DAX measures in [`powerbi/`](powerbi/README.md).
-- **Web platform**: [`web/`](web/) builds a single-page explorer from the Gold export (Spanish/English): league, team pages with logos, player profiles with photo, current team and full season stats, head-to-head, leaders, players by country (any nationality) and data quality. Logos and headshots load from MLB's public image CDN; where a host blocks external images the page shows the team abbreviation or the player's initials instead.
+- **Web platform**: [`web/`](web/README.md) builds a single-page explorer from the Gold export (Spanish/English) with 9 pages: league, team pages with logos, player profiles with photo, current team and full season stats, head-to-head, leaders, players by country (any nationality), predictions, calendar and data quality. Logos and headshots load from MLB's public image CDN; where a host blocks external images the page shows the team abbreviation or the player's initials instead.
 
 ## 📚 Documentation
 
+Every document is available in English in [`docs/`](docs/README.md) and in Spanish in [`docs/es/`](docs/es/README.md).
+
 | | Documents |
 |---|---|
-| 🎯 **Business** | [01 · Requirements (BRD 2.0)](docs/01_Business_Requirements_Document.md) · [02 · KPI Catalog](docs/02_KPI_Catalog.md) · [11 · Project Journey](docs/11_Project_Journey.md) |
+| 🎯 **Business** | [01 · Requirements (BRD 2.1)](docs/01_Business_Requirements_Document.md) · [02 · KPI Catalog](docs/02_KPI_Catalog.md) · [11 · Project Journey](docs/11_Project_Journey.md) |
 | 🗃️ **Data** | [03 · Source Assessment](docs/03_Data_Source_Assessment.md) · [04 · Data Model](docs/04_Data_Model.md) · [05 · Data Dictionary](docs/05_Data_Dictionary.md) |
 | 🛠️ **Engineering** | [06 · Pipeline & Notebooks](docs/06_Pipeline_and_Notebooks.md) · [07 · Architecture Decisions](docs/07_Architecture_Decisions.md) · [10 · Operations Runbook](docs/10_Operations_Runbook.md) |
 | ✅ **Quality & ML** | [08 · Data Quality & Validation](docs/08_Data_Quality_and_Validation.md) · [09 · Win-Probability Model](docs/09_Win_Probability_Model.md) |
@@ -285,30 +303,17 @@ Next releases, ranked by value and effort ([full roadmap](docs/13_Roadmap.md)):
 │   └── exports/       01_Web_Platform_Export
 ├── databricks.yml     Asset Bundle (deploy notebooks + jobs)
 ├── resources/         mlb_jobs.yml (bundle jobs) · jobs/mlb_performance_daily.job.json (UI import)
-├── docs/              13 documents + architecture/ (draw.io and PNG, ES/EN)
-├── powerbi/           build guide · measures.dax · theme
-├── web/               template.html · build.py
+├── docs/              13 documents · es/ the same in Spanish · architecture/ (draw.io and PNG, ES/EN)
+├── powerbi/           build guide (EN/ES) · measures.dax · theme
+├── web/               template.html · build.py · README (EN/ES)
 ├── scripts/           databricks_deploy.py (CI: Git folder pull + job update) · generate_architecture_diagram.py
 ├── tests/             local_run.py · test_mlb_api.py
 └── legacy/v1/         original daily-summary pipeline
 ```
 
-## 🇩🇴 Resumen en español
+## 🇩🇴 En español
 
-**MLB Performance Intelligence Platform** es una plataforma de datos automatizada en **Databricks** que
-convierte la API pública de estadísticas de la MLB en respuestas para analistas y aficionados: rendimiento de
-equipos y jugadores, forma reciente, enfrentamientos directos, jugadores por país (con foco en la República
-Dominicana) y la probabilidad de victoria de cada próximo juego.
-
-- **Ingesta:** 6 endpoints de la MLB Stats API, extracción incremental, archivos crudos inmutables y sin duplicados (SHA-256).
-- **Lakehouse:** arquitectura Medallion (Bronze → Silver → Gold) con Delta Lake, Auto Loader, `MERGE` incremental y Unity Catalog.
-- **Calidad:** 14 reglas automáticas; récord y carreras conciliados **90/90** con las posiciones oficiales de la MLB.
-- **Modelo:** regresión logística con variables sin fuga de datos; **56.0 %** de acierto en una temporada no vista (52.9 % si se elige siempre al local).
-- **Automatización:** Lakeflow Job de 13 tareas a las 06:07 (hora RD), despliegue y publicación con GitHub Actions.
-- **Consumo:** [plataforma web bilingüe](https://stanly06.github.io/mlb-intelligence/) de 9 páginas y modelo de Power BI.
-
-Diagrama: [arquitectura en español](docs/architecture/architecture_es.png) · Guía: [paso a paso](docs/12_Step_by_Step_Guide.md) ·
-Requerimientos: [BRD](docs/01_Business_Requirements_Document.md) · Mejoras: [roadmap](docs/13_Roadmap.md)
+El README completo, la documentación y la guía paso a paso están en español: **[README en español](README.es.md)** · [documentación en español](docs/es/README.md). El video de 15 minutos es en español.
 
 ## ⚖️ Data source and licence
 

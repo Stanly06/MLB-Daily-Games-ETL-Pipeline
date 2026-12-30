@@ -1,5 +1,7 @@
 # Power BI — MLB Performance Intelligence report
 
+*English · [Español](README.es.md)*
+
 Build guide for the Power BI report on top of the Gold layer. Measures are in
 [`measures.dax`](measures.dax) and the colour theme in [`mlb_intelligence_theme.json`](mlb_intelligence_theme.json).
 
@@ -50,4 +52,4 @@ Slicers used on every page: `season`, `season_type` (default *Regular Season*).
 ## 4. Refresh
 
 Schedule the dataset refresh in the Power BI service after the Databricks Job (daily 06:07
-America/Santo_Domingo) — e.g. 07:30.
+America/Santo_Domingo) — e.g. 07:30. In the off-season the job runs on Mondays only.

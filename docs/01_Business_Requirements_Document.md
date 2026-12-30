@@ -6,12 +6,13 @@
 |---|---|
 | **Project** | MLB Performance Intelligence Platform (v2 of *MLB Daily Games ETL Pipeline*) |
 | **Document** | Business Requirements Document (BRD) |
-| **Version** | 2.0 (November 2026) |
-| **Status** | In production: automated daily run, live web platform |
+| **Version** | 2.1 (December 2026) |
+| **Status** | In production: automated run (daily in season, weekly in the off-season), live web platform |
 | **Owner** | Stanly Fernández |
 | **Platform** | Databricks (Free Edition) · Unity Catalog · Delta Lake · Power BI |
 | **Source** | MLB Stats API (`statsapi.mlb.com`), public, no key |
 | **Live platform** | https://stanly06.github.io/mlb-intelligence/ |
+| **Change in 2.1** | Delivery status updated with the complete 2026 season; Spanish version of all documentation ([`es/`](es/README.md)) |
 | **Change in 2.0** | Predictions, schedule, all birth countries, web platform and continuous publishing moved into scope; traceability matrix and delivery status added |
 
 ---
@@ -151,16 +152,18 @@ The full list, with formulas and target tables, is in the [KPI Catalog](02_KPI_C
 | 6–8 Players and form | FR-06 | `player_season_batting`, `player_season_pitching`, `*_game_log` | Player, Leaders | DQ-009, DQ-010 runs reconcile per game |
 | 9–10 Countries | FR-06 | `country_season_summary`, `latest_game_day_lines` | Countries | DQ-011 every player has a profile (birth country) |
 | 11–12 League and operations | FR-08, FR-09 | `league_daily_summary`, `metadata.*`, `quality.dq_results` | League, Quality | 14 checks per run |
-| 13 Predictions | FR-11 | `game_features`, `game_predictions`, `win_model_*` | Predictions | Test season 2026: 56.0 % vs 52.9 % baseline |
+| 13 Predictions | FR-11 | `game_features`, `game_predictions`, `win_model_*` | Predictions | Test season 2026: 56.1 % vs 52.9 % baseline |
 | 14 Calendar | FR-06, FR-11 | `fact_game` (incl. upcoming) | Calendar | Schedule refreshed daily |
 
 ## 11. Delivery status
 
+Figures from the production run of 28 Dec 2026, seasons 2024–2026 complete.
+
 | Requirement | Status | Evidence |
 |---|---|---|
-| FR-01 – FR-05 Ingestion and history | ✅ Done | 7,416 games, 7,414 box scores, 0 download failures |
+| FR-01 – FR-05 Ingestion and history | ✅ Done | 7,418 completed games, every one with a boxscore (DQ-001) |
 | FR-06 – FR-07 KPIs and star schema | ✅ Done | [Data Dictionary](05_Data_Dictionary.md) |
-| FR-08 – FR-09 Logging and quality gate | ✅ Done | [Data Quality](08_Data_Quality_and_Validation.md) |
+| FR-08 – FR-09 Logging and quality gate | ✅ Done | [Data Quality](08_Data_Quality_and_Validation.md): 14 / 14 checks pass |
 | FR-10 Daily automation | ✅ Done | [Operations Runbook](10_Operations_Runbook.md) |
 | FR-11 Win probability | ✅ Done | [Win-Probability Model](09_Win_Probability_Model.md) |
 | FR-12 Web platform | ✅ Done | [Live platform](https://stanly06.github.io/mlb-intelligence/) |

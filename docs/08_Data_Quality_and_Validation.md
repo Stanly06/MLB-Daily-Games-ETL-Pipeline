@@ -29,11 +29,13 @@ Results are stored per run in `quality.dq_results`. A failed **CRITICAL** check 
 | DQ-013 | W-L or runs differ from official MLB standings | Gold | CRITICAL |
 | DQ-014 | Team-season not fully loaded (fewer games than official standings) | Gold | WARNING |
 
-Latest run (October 2026): **14 / 14 PASS** — 7,414 completed games, 156,064 batting lines, 63,653 pitching
-appearances; DQ-013 reconciles all **90 / 90** team-seasons with the official standings.
+Latest production run (28 Dec 2026, 2024–2026 complete): **14 / 14 PASS**. 7,418 completed games, 156,156
+batting lines, 63,700 pitching appearances, 2,077 players with stats (all with a profile); DQ-009 and DQ-010
+reconcile 14,836 / 14,836 team-games and DQ-013 reconciles all **90 / 90** team-seasons with the official standings.
 
 The publishing workflow adds a last gate before the page changes: the export must have ≥ 2,000 games, be at most
-2 days old and contain no failed CRITICAL check.
+8 days old and contain no failed CRITICAL check. In the off-season an export up to 28 days old only raises a warning
+and the page keeps the last good data.
 
 ---
 

@@ -60,6 +60,20 @@ Editable draw.io architecture in Spanish and English ([`architecture/`](architec
 build guide ([12](12_Step_by_Step_Guide.md)), BRD 2.0 with requirement traceability ([01](01_Business_Requirements_Document.md))
 and a ranked roadmap ([13](13_Roadmap.md)).
 
+## v2.3.2 — Season close and presentation (December 2026)
+
+- **2026 season complete:** the last World Series game was on 28 Oct; the run of 28 Dec closed with 7,418 completed
+  games and 14 / 14 checks passing ([08](08_Data_Quality_and_Validation.md)). Evaluated on the full season, the model
+  stands at 56.1 % ([09](09_Win_Probability_Model.md)).
+- **Web platform:** official ESPN headshots when MLB's headshot server returns a placeholder (initials when there is
+  no match), and Google Analytics.
+- **Video:** a 15-minute walkthrough in Spanish with chapters, from requirements to the web platform:
+  [youtu.be/9-r3s-l7B14](https://youtu.be/9-r3s-l7B14).
+- **Model walkthrough:** a Spanish version of the model notebook, documented stage by stage and line by line, same code.
+- **Spanish documentation:** README and all 13 documents translated in [`docs/es/`](es/README.md).
+- **Calendar:** World Series 2026 games 6 and 7, which were not needed, were still *Scheduled* in the API; non-completed
+  games dated in the past are now excluded from the calendar and the predictions ([03](03_Data_Source_Assessment.md), finding 17).
+
 ---
 
 ## Lessons
